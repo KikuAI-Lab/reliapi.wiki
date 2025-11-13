@@ -2,11 +2,9 @@
 
 ## What is ReliAPI?
 
-ReliAPI is a small reliability layer for **any HTTP API** — REST services, internal microservices, and LLM calls. It provides retries, circuit breaker, cache, idempotency, and predictable cost controls in a single, self-hostable gateway.
+ReliAPI is a small reliability layer for **ANY HTTP API and ANY LLM API**. It provides retries, circuit breaker, cache, idempotency, and predictable cost controls in a single, self-hostable gateway.
 
-**ReliAPI is not limited to LLM calls.**
-
-It can sit in front of *any* HTTP-based API — payment services, SaaS APIs, internal microservices — and apply the same retry, circuit breaker, cache, idempotency, and error handling policies in a uniform way.
+**ReliAPI works for any HTTP-based API** — payment services, SaaS APIs, internal microservices, and LLM providers. It applies the same retry, circuit breaker, cache, idempotency, and error handling policies uniformly across all API types.
 
 ---
 
@@ -132,7 +130,8 @@ All responses follow a unified format:
 
 ## Next Steps
 
-- [Architecture](Architecture) — Detailed architecture overview
-- [Configuration](Configuration) — Configuration guide
-- [Reliability Features](Reliability-Features) — Detailed feature explanations
-- [Comparison](Comparison) — Comparison with other tools
+- [Architecture](Architecture.md) — Detailed architecture overview
+- [Configuration](Configuration.md) — Configuration guide
+- [Reliability Features](Reliability-Features.md) — Detailed feature explanations
+- [Comparison](Comparison.md) — Comparison with other tools
+
