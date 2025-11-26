@@ -24,6 +24,26 @@ targets:
       "429": { attempts: 3, backoff: "exp-jitter", base_s: 1.0 }
       "5xx": { attempts: 2, backoff: "exp-jitter", base_s: 1.0 }
       "net": { attempts: 2, backoff: "exp-jitter", base_s: 1.0 }
+
+# Provider Key Pools (optional, overrides targets.auth if present)
+provider_key_pools:
+  openai:
+    keys:
+      - id: "openai-main-1"
+        api_key: "env:OPENAI_KEY_1"
+        qps_limit: 3
+      - id: "openai-main-2"
+        api_key: "env:OPENAI_KEY_2"
+        qps_limit: 3
+
+# Client Profiles (optional)
+client_profiles:
+  cursor_default:
+    max_parallel_requests: 4
+    max_qps_per_tenant: 3
+    max_qps_per_provider_key: 2
+    burst_size: 2
+    default_timeout_s: 60
 ```
 
 ---
@@ -196,6 +216,56 @@ LLM-specific configuration (only for LLM targets).
 List of fallback target names to try if primary target fails.
 
 - **Example**: `fallback_targets: ["anthropic", "mistral"]`
+
+### `provider_key_pools`
+
+Provider key pools for multi-key support with health tracking.
+
+- **`keys`**: List of provider keys
+  - **`id`**: Unique key identifier
+  - **`api_key`**: API key (can be `env:VAR_NAME` for environment variable)
+  - **`qps_limit`**: QPS limit for this key (optional)
+
+**Example**:
+```yaml
+provider_key_pools:
+  openai:
+    keys:
+      - id: "openai-main-1"
+        api_key: "env:OPENAI_KEY_1"
+        qps_limit: 3
+      - id: "openai-main-2"
+        api_key: "env:OPENAI_KEY_2"
+        qps_limit: 3
+```
+
+**Note**: If `provider_key_pools` is configured for a provider, it overrides `targets[provider].auth`. Falls back to `targets.auth` if no pool configured.
+
+### `client_profiles`
+
+Client profiles for different client types with different rate limits.
+
+- **`max_parallel_requests`**: Maximum parallel requests (default: `10`)
+- **`max_qps_per_tenant`**: Maximum QPS per tenant (optional)
+- **`max_qps_per_provider_key`**: Maximum QPS per provider key (optional)
+- **`burst_size`**: Burst size for rate limiting (default: `5`)
+- **`default_timeout_s`**: Default timeout in seconds (optional)
+
+**Example**:
+```yaml
+client_profiles:
+  cursor_default:
+    max_parallel_requests: 4
+    max_qps_per_tenant: 3
+    max_qps_per_provider_key: 2
+    burst_size: 2
+    default_timeout_s: 60
+```
+
+**Profile Detection Priority**:
+1. `X-Client` header (highest priority)
+2. `tenant.profile` (from tenant config)
+3. `default` profile (fallback)
 
 ---
 

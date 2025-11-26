@@ -19,6 +19,21 @@ ReliAPI is a minimal reliability layer that sits between clients and upstream AP
 │  └───────────┬──────────────────────┘  │
 │              ↓                          │
 │  ┌──────────────────────────────────┐  │
+│  │   Client Profile Detection        │  │
+│  │   (X-Client header / tenant)     │  │
+│  └───────────┬──────────────────────┘  │
+│              ↓                          │
+│  ┌──────────────────────────────────┐  │
+│  │   Provider Key Pool Selection     │  │
+│  │   (health-based key selection)   │  │
+│  └───────────┬──────────────────────┘  │
+│              ↓                          │
+│  ┌──────────────────────────────────┐  │
+│  │   Rate Scheduler                 │  │
+│  │   (token bucket per key/tenant) │  │
+│  └───────────┬──────────────────────┘  │
+│              ↓                          │
+│  ┌──────────────────────────────────┐  │
 │  │   Idempotency Check               │  │
 │  │   (coalesce concurrent requests) │  │
 │  └───────────┬──────────────────────┘  │
@@ -40,7 +55,7 @@ ReliAPI is a minimal reliability layer that sits between clients and upstream AP
 │              ↓                          │
 │  ┌──────────────────────────────────┐  │
 │  │   Retry Logic                    │  │
-│  │   (exponential backoff)         │  │
+│  │   (Retry-After, key fallback)   │  │
 │  └───────────┬──────────────────────┘  │
 └──────────────┼──────────────────────────┘
                │ Upstream Request
@@ -166,6 +181,28 @@ For LLM API requests (`POST /proxy/llm`):
 - **Provider-Specific**: Pricing tables per provider/model
 - **Token-Based**: Estimates based on input/output tokens
 - **Approximate**: Uses approximate token counts (not exact)
+
+### Provider Key Pool Manager
+
+- **Multi-Key Support**: Manage multiple API keys per provider
+- **Health Tracking**: Track key health with error scores and status
+- **Automatic Selection**: Select best key based on load and health
+- **Status Management**: Keys transition between active, degraded, exhausted, banned
+- **Metrics**: Export metrics per provider key (requests, errors, QPS, status)
+
+### Rate Scheduler
+
+- **Token Bucket Algorithm**: Per-key, per-tenant, per-client-profile rate limiting
+- **Burst Protection**: Configurable burst size for smoothing traffic spikes
+- **Concurrent Limiting**: Semaphore-based concurrent request limiting
+- **Normalized 429**: Returns stable 429 errors from ReliAPI with retry_after_s
+
+### Client Profile Manager
+
+- **Profile Detection**: Priority: X-Client header → tenant.profile → default
+- **Per-Profile Limits**: Different rate limits per client type
+- **Configurable**: max_parallel_requests, max_qps_per_tenant, max_qps_per_provider_key
+- **Use Cases**: IDE clients (Cursor), API clients, different usage patterns
 
 ---
 

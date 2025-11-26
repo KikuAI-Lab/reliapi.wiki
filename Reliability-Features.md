@@ -13,6 +13,7 @@ ReliAPI automatically retries failed requests based on error class:
 - **429 (Rate Limit)**: Retries with exponential backoff, respecting `Retry-After` header
 - **5xx (Server Error)**: Retries server errors (transient failures)
 - **Network Errors**: Retries timeouts and connection errors
+- **Key Pool Fallback**: On 429/5xx errors, automatically retries with different key from pool (up to 3 key switches)
 
 ### Configuration
 
@@ -265,17 +266,133 @@ targets:
 
 ---
 
+## Provider Key Pool
+
+### How It Works
+
+Provider Key Pool Manager manages multiple API keys per provider with health tracking:
+
+1. **Key Selection**: Selects best key based on load score (current_qps / qps_limit + error penalty)
+2. **Health Tracking**: Tracks error scores, consecutive errors, and key status
+3. **Status Transitions**: Keys transition: active → degraded (5 errors) → exhausted (10 errors)
+4. **Automatic Recovery**: Degraded keys recover to active when error score decreases
+5. **Fallback**: On 429/5xx errors, automatically retries with different key from pool
+
+### Configuration
+
+```yaml
+provider_key_pools:
+  openai:
+    keys:
+      - id: "openai-main-1"
+        api_key: "env:OPENAI_KEY_1"
+        qps_limit: 3
+      - id: "openai-main-2"
+        api_key: "env:OPENAI_KEY_2"
+        qps_limit: 3
+```
+
+### Behavior
+
+- **Backward Compatible**: Falls back to `targets.auth` if no key pool configured
+- **Health-Based Selection**: Always selects healthiest key with lowest load
+- **Automatic Penalties**: 429 errors add 0.1 to error score, 5xx add 0.05
+- **Metrics**: Exports metrics per provider_key_id (requests, errors, QPS, status)
+
+---
+
+## Rate Smoothing
+
+### How It Works
+
+Rate Scheduler uses token bucket algorithm to smooth bursts and enforce rate limits:
+
+1. **Token Buckets**: Separate buckets for provider key, tenant, and client profile
+2. **Rate Limiting**: Enforces QPS limits before upstream requests
+3. **Burst Protection**: Configurable burst size for traffic smoothing
+4. **Normalized 429**: Returns stable 429 errors from ReliAPI (not upstream)
+
+### Configuration
+
+Rate limits are configured via:
+- **Provider Key Pool**: `qps_limit` per key
+- **Client Profiles**: `max_qps_per_tenant`, `max_qps_per_provider_key`
+- **Tenant Config**: `rate_limit_rpm` (legacy, in-memory)
+
+### Behavior
+
+- **Per-Key Limits**: Each provider key has its own token bucket
+- **Per-Tenant Limits**: Each tenant has its own token bucket
+- **Per-Profile Limits**: Each client profile can override limits
+- **Priority**: Provider key → Tenant → Client profile (all checked)
+- **Normalized Errors**: Returns 429 with `retry_after_s`, `provider_key_status`, `hint`
+
+---
+
+## Client Profiles
+
+### How It Works
+
+Client Profile Manager provides different rate limits and behavior for different client types:
+
+1. **Profile Detection**: Priority: `X-Client` header → `tenant.profile` → `default`
+2. **Limit Application**: Applies profile limits to rate scheduler
+3. **Configurable**: Different limits per client type (e.g., Cursor IDE vs API clients)
+
+### Configuration
+
+```yaml
+client_profiles:
+  cursor_default:
+    max_parallel_requests: 4
+    max_qps_per_tenant: 3
+    max_qps_per_provider_key: 2
+    burst_size: 2
+    default_timeout_s: 60
+```
+
+### Usage
+
+Set `X-Client` header in requests:
+
+```bash
+curl -X POST http://localhost:8000/proxy/llm \
+  -H "X-Client: cursor" \
+  -d '{"target": "openai", "messages": [...]}'
+```
+
+Or configure per tenant:
+
+```yaml
+tenants:
+  cursor_user:
+    api_key: "sk-..."
+    profile: "cursor_default"
+```
+
+### Behavior
+
+- **Header Priority**: `X-Client` header has highest priority
+- **Tenant Fallback**: Uses `tenant.profile` if header absent
+- **Default Profile**: Falls back to `default` profile if none specified
+- **Limit Override**: Profile limits override provider key limits (minimum wins)
+
+---
+
 ## Summary
 
 All reliability features work uniformly for HTTP and LLM targets:
 
-- **Retries**: Automatic retries with exponential backoff
+- **Retries**: Automatic retries with exponential backoff, Retry-After support, and key pool fallback
 - **Circuit Breaker**: Per-target failure detection
 - **Cache**: TTL cache for GET/HEAD and LLM responses
 - **Idempotency**: Request coalescing for duplicate requests
 - **Budget Caps**: Cost control for LLM requests (LLM only)
 - **Error Normalization**: Unified error format
 - **Fallback Chains**: Automatic failover to backup targets
+- **Provider Key Pool**: Multi-key support with health tracking and automatic rotation
+- **Rate Smoothing**: Token bucket algorithm for per-key/tenant/profile limits
+- **Client Profiles**: Different rate limits and behavior for different client types
 
 ---
 

@@ -8,6 +8,7 @@ Welcome to the ReliAPI Wiki — your guide to building reliable HTTP and LLM API
 - [Architecture](Architecture) — How ReliAPI works internally
 - [Configuration](Configuration) — Configuring targets and policies
 - [Reliability Features](Reliability-Features) — Detailed feature explanations
+- [Stability Shield](Stability-Shield) — Anti-rate-limit layer with key pools and client profiles
 - [Comparison](Comparison) — Comparison with other tools
 - [FAQ](FAQ) — Frequently asked questions
 

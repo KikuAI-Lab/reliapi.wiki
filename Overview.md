@@ -101,11 +101,21 @@ A **target** is an upstream API endpoint configured in `config.yaml`. Each targe
 
 ### Reliability Layers
 
-1. **Retries**: Automatic retries with exponential backoff
+1. **Retries**: Automatic retries with exponential backoff and Retry-After support
 2. **Circuit Breaker**: Per-target failure detection
 3. **Cache**: TTL cache for GET/HEAD and LLM requests
 4. **Idempotency**: Request coalescing for duplicate requests
 5. **Budget Caps**: Cost control for LLM requests
+
+### Stability Shield Features
+
+ReliAPI acts as a **Stability Shield** between clients and upstream providers:
+
+1. **Provider Key Pool**: Multi-key support with health tracking and automatic key rotation
+2. **Rate Smoothing**: Token bucket algorithm for per-key, per-tenant, and per-client-profile rate limits
+3. **Smart Retries**: Retry-After header support and automatic key pool fallback on 429/5xx errors
+4. **Client Profiles**: Different rate limits and behavior for different client types (e.g., Cursor IDE)
+5. **Normalized Rate Limits**: Stable, predictable 429 errors from ReliAPI with retry_after_s metadata
 
 ### Response Format
 
