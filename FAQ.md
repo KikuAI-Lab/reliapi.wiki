@@ -48,9 +48,20 @@ See [Budget Control Guide](guides/budget-control.md) for details.
 
 ### Does ReliAPI support streaming?
 
-**Not yet.** Streaming support is planned for a future release.
+**Yes.** ReliAPI supports SSE (Server-Sent Events) streaming for LLM responses.
 
-Currently, ReliAPI rejects streaming requests with a clear error message.
+Set `stream: true` in your request to enable streaming:
+
+```json
+{
+  "target": "openai",
+  "model": "gpt-4",
+  "messages": [...],
+  "stream": true
+}
+```
+
+Note: Streaming is not available for Free tier on RapidAPI.
 
 ### Is ReliAPI self-hostable?
 
