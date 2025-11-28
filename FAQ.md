@@ -44,7 +44,7 @@ targets:
 - **Soft cap**: Automatically reduces `max_tokens` to fit budget
 - **Hard cap**: Rejects request if estimated cost exceeds cap
 
-See [Budget Control Guide](guides/budget-control.md) for details.
+See [Reliability Features](Reliability-Features) for details on budget control.
 
 ### Does ReliAPI support streaming?
 
@@ -109,7 +109,7 @@ Results are stored with same TTL as cache.
 3. **Soft cap check**: Reduce max_tokens if estimated cost > soft cap
 4. **Post-call tracking**: Record actual cost in metrics
 
-See [Budget Control Guide](guides/budget-control.md) for details.
+See [Reliability Features](Reliability-Features) for details on budget control.
 
 ### What happens when max_tokens is automatically reduced?
 
