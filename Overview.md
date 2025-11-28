@@ -6,6 +6,14 @@ ReliAPI is a small reliability layer for **ANY HTTP API and ANY LLM API**. It pr
 
 **ReliAPI works for any HTTP-based API** — payment services, SaaS APIs, internal microservices, and LLM providers. It applies the same retry, circuit breaker, cache, idempotency, and error handling policies uniformly across all API types.
 
+### 🚀 Try ReliAPI on RapidAPI
+
+**No installation required!** Try ReliAPI directly on RapidAPI:
+
+👉 **[Try ReliAPI on RapidAPI](https://rapidapi.com/kikuai-lab-kikuai-lab-default/api/reliapi)**
+
+Subscribe to the API and start making requests immediately without any setup or self-hosting.
+
 ---
 
 ## When You Need ReliAPI
