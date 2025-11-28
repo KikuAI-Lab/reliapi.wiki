@@ -16,6 +16,8 @@ Welcome to the ReliAPI Wiki — your guide to building reliable HTTP and LLM API
 
 ReliAPI is a small reliability layer for **ANY HTTP API and ANY LLM API** — REST services, internal microservices, payment gateways, SaaS APIs, and LLM providers.
 
+**Try ReliAPI on RapidAPI:** [https://rapidapi.com/kikuai-lab-kikuai-lab-default/api/reliapi](https://rapidapi.com/kikuai-lab-kikuai-lab-default/api/reliapi)
+
 **Quick start:**
 
 ```bash
