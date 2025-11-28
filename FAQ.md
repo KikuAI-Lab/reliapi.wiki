@@ -17,7 +17,7 @@ It's a minimal, self-hostable API gateway that adds reliability layers to HTTP a
 - **ReliAPI** provides universal HTTP proxy (not just LLM), first-class idempotency, and predictable budget control.
 - **LiteLLM** focuses on comprehensive LLM provider abstraction with streaming support.
 
-See [COMPARISON.md](COMPARISON.md) for detailed comparison.
+See [Comparison](Comparison) for detailed comparison.
 
 ### Does ReliAPI support idempotency?
 
@@ -27,7 +27,7 @@ See [COMPARISON.md](COMPARISON.md) for detailed comparison.
 - Concurrent requests with same key are coalesced (single execution)
 - Results are cached and returned to all waiting requests
 
-See [Idempotency Guide](guides/idempotency.md) for details.
+See [Reliability Features](Reliability-Features) for details on idempotency.
 
 ### How can I limit my LLM spend per target?
 
